@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pembalap - McLaren F1 Team</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Teko & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        papaya: '#FF8000',
+                        anthracite: '#111111', 
+                        darkgray: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        'teko': ['Teko', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #111111; 
+            color: white; 
+        }
+        .font-teko { 
+            font-family: 'Teko', sans-serif; 
+        }
+    </style>
+</head>
+<body class="bg-anthracite min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="container mx-auto px-6 flex justify-between items-center mb-16 pt-8">
+        <h1 class="font-teko text-4xl font-bold tracking-wider">PAPAYA <span class="text-papaya">FANS</span></h1>
+        <div class="hidden md:flex gap-8 font-semibold text-sm text-gray-400">
+            <a href="index.html" class="hover:text-white transition-colors">Beranda</a>
+            <a href="kalender.html" class="hover:text-white transition-colors">Kalender</a>
+            <a href="pembalap.html" class="text-white border-b-2 border-papaya pb-1">Pembalap</a>
+            <a href="hasil_balapan.html" class="hover:text-white transition-colors">Hasil</a>
+        </div>
+    </nav>
+
+    <!-- Header Halaman -->
+    <section class="container mx-auto px-6 mb-16 max-w-5xl">
+        <h2 class="font-teko text-5xl font-bold uppercase mb-2">PEMBALAP</h2>
+        <p class="text-gray-400 text-sm">Dua pembalap McLaren musim ini.</p>
+    </section>
+
+    <!-- List Pembalap -->
+    <section class="container mx-auto px-6 pb-20 max-w-5xl flex-grow">
+        
+        <!-- CARD PEMBALAP 1: LANDO NORRIS -->
+        <a href="pembalap_noris.html" class="block group cursor-pointer hover:bg-[#151515] transition-colors rounded-xl p-4 -mx-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <!-- Foto -->
+                <div class="md:col-span-3 flex justify-center">
+                    <img src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png" alt="Lando Norris" class="h-64 object-cover group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_10px_20px_rgba(255,128,0,0.1)]">
+                </div>
+                
+                <!-- Info -->
+                <div class="md:col-span-9 flex items-center justify-between w-full">
+                    <div>
+                        <p class="text-papaya font-bold text-xs tracking-widest uppercase mb-2">Pembalap Utama</p>
+                        <h3 class="font-teko text-3xl md:text-4xl text-gray-400 leading-none uppercase">Lando</h3>
+                        <h2 class="font-teko text-6xl md:text-8xl font-bold uppercase leading-none tracking-tighter text-white mb-2">Norris</h2>
+                        <p class="text-gray-400 text-sm flex items-center gap-2">
+                            Inggris · <span id="norris-podiums">Memuat...</span> podium 
+                            <span class="text-gray-500 group-hover:text-papaya transition-colors ml-1">Lihat profil &rarr;</span>
+                        </p>
+                    </div>
+                    <!-- Nomor Pembalap -->
+                    <div class="text-right">
+                        <span id="norris-number" class="font-teko text-7xl md:text-9xl font-bold text-papaya leading-none">#4</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+        <!-- Garis Pemisah -->
+        <hr class="border-gray-800 my-8">
+
+        <!-- CARD PEMBALAP 2: OSCAR PIASTRI -->
+        <a href="detail_pembalap_oscar_piastri.html" class="block group cursor-pointer hover:bg-[#151515] transition-colors rounded-xl p-4 -mx-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <!-- Foto -->
+                <div class="md:col-span-3 flex justify-center">
+                    <!-- Ganti dengan foto Oscar Piastri Anda -->
+                    <img src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/O/OSCPIA01_Oscar_Piastri/oscpia01.png" alt="Oscar Piastri" class="h-64 object-cover group-hover:scale-105 transition-transform duration-300 drop-shadow-[0_10px_20px_rgba(255,128,0,0.1)]">
+                </div>
+                
+                <!-- Info -->
+                <div class="md:col-span-9 flex items-center justify-between w-full">
+                    <div>
+                        <p class="text-papaya font-bold text-xs tracking-widest uppercase mb-2">Pembalap Kedua</p>
+                        <h3 class="font-teko text-3xl md:text-4xl text-gray-400 leading-none uppercase">Oscar</h3>
+                        <h2 class="font-teko text-6xl md:text-8xl font-bold uppercase leading-none tracking-tighter text-white mb-2">Piastri</h2>
+                        <p class="text-gray-400 text-sm flex items-center gap-2">
+                            Australia · <span id="piastri-podiums">Memuat...</span> podium 
+                            <span class="text-gray-500 group-hover:text-papaya transition-colors ml-1">Lihat profil &rarr;</span>
+                        </p>
+                    </div>
+                    <!-- Nomor Pembalap -->
+                    <div class="text-right">
+                        <span id="piastri-number" class="font-teko text-7xl md:text-9xl font-bold text-papaya leading-none">#81</span>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+    </section>
+
+    <!-- Footer -->
+    <section class="container mx-auto px-6 pb-8 max-w-5xl">
+        <hr class="border-gray-800 mb-6">
+        <p class="text-xs text-gray-600 font-semibold">Papaya Fans - Fanpage tidak resmi tim McLaren F1. Data ditarik dari Jolpica F1 API.</p>
+    </section>
+
+    <!-- JAVASCRIPT: LOGIKA PENARIKAN DATA KLASEMEN / PODIUM -->
+    <script>
+        async function fetchDriverOverviews() {
+            try {
+                // Endpoint untuk mengambil seluruh hasil balapan McLaren musim ini
+                const response = await fetch('https://api.jolpi.ca/ergast/f1/current/constructors/mclaren/results.json');
+                const data = await response.json();
+                const races = data.MRData.RaceTable.Races;
+                
+                let norrisPodiums = 0;
+                let piastriPodiums = 0;
+                let norrisNumber = "4";
+                let piastriNumber = "81";
+
+                // Hitung jumlah podium (P1, P2, atau P3) untuk masing-masing pembalap
+                races.forEach(race => {
+                    race.Results.forEach(result => {
+                        const driverId = result.Driver.driverId;
+                        const pos = parseInt(result.position);
+                        
+                        if (driverId === 'norris') {
+                            norrisNumber = result.Driver.permanentNumber;
+                            if (pos <= 3) norrisPodiums++;
+                        } else if (driverId === 'piastri') {
+                            piastriNumber = result.Driver.permanentNumber;
+                            if (pos <= 3) piastriPodiums++;
+                        }
+                    });
+                });
+
+                // Update teks di HTML
+                document.getElementById('norris-podiums').innerText = norrisPodiums;
+                document.getElementById('piastri-podiums').innerText = piastriPodiums;
+                
+                document.getElementById('norris-number').innerText = `#${norrisNumber}`;
+                document.getElementById('piastri-number').innerText = `#${piastriNumber}`;
+
+            } catch(err) {
+                console.error("Gagal menarik data ikhtisar pembalap:", err);
+                document.getElementById('norris-podiums').innerText = "0";
+                document.getElementById('piastri-podiums').innerText = "0";
+            }
+        }
+
+        // Jalankan fetch saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', fetchDriverOverviews);
+    </script>
+</body>
+</html>

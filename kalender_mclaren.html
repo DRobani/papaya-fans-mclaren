@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender - PAPAYA FANS</title>
+    
+    <!-- Google Fonts: Teko & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Teko:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        papaya: '#FF8000',
+                        anthracite: '#111111',
+                        darkPanel: '#1A1C20',
+                        borderColor: '#2A2D34'
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'teko': ['Teko', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar untuk daftar balapan */
+        #race-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        #race-list-container::-webkit-scrollbar-track {
+            background: #111111;
+        }
+        #race-list-container::-webkit-scrollbar-thumb {
+            background: #2A2D34;
+            border-radius: 10px;
+        }
+        #race-list-container::-webkit-scrollbar-thumb:hover {
+            background: #FF8000;
+        }
+    </style>
+</head>
+<body class="bg-anthracite text-white font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- NAVBAR -->
+    <nav class="container mx-auto px-6 md:px-12 py-6 flex justify-between items-center border-b border-borderColor">
+        <a href="papaya_fans_beranda.html" class="font-teko font-bold text-3xl md:text-4xl tracking-wide uppercase text-white flex items-center gap-2">
+            PAPAYA <span class="text-papaya">FANS</span>
+        </a>
+        <div class="hidden md:flex gap-8 font-semibold text-sm text-gray-400">
+            <a href="index.html" class="hover:text-white transition">Beranda</a>
+            <a href="kalender.html" class="text-white border-b-2 border-papaya pb-1">Kalender</a>
+            <a href="pembalap.html" class="hover:text-white transition">Pembalap</a>
+            <a href="hasil_balapan.html" class="hover:text-white transition">Hasil</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container mx-auto px-6 md:px-12 py-10 flex-grow">
+        
+        <!-- HEADER & TABS -->
+        <div class="mb-8">
+            <h1 class="font-teko font-bold text-5xl md:text-6xl uppercase tracking-wide mb-6">
+                KALENDER <span id="season-year">...</span>
+            </h1>
+            <div class="flex gap-6 text-sm font-semibold text-gray-400 border-b border-borderColor pb-2">
+                <button class="text-white border-b-2 border-papaya pb-2 -mb-[10px]" onclick="filterRaces('upcoming')">Mendatang</button>
+                <button class="hover:text-white transition pb-2" onclick="filterRaces('past')">Selesai</button>
+                <button class="hover:text-white transition pb-2">Dibatalkan</button>
+            </div>
+        </div>
+
+        <!-- TWO COLUMN LAYOUT -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            
+            <!-- LEFT COLUMN: RACE LIST -->
+            <div class="lg:col-span-7">
+                <div id="race-list-container" class="h-[65vh] overflow-y-auto pr-2">
+                    <div id="race-list" class="flex flex-col">
+                        <p class="text-gray-500 italic py-4">Memuat data kalender dari API...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: SESSION DETAILS (STICKY) -->
+            <div class="lg:col-span-5 sticky top-8 bg-darkPanel p-8 rounded-lg shadow-2xl border border-borderColor hidden lg:block" id="session-details">
+                <p class="text-papaya font-bold text-[10px] md:text-xs uppercase tracking-widest mb-2">
+                    JADWAL SESI • WAKTU LOKAL ANDA
+                </p>
+                <h2 id="detail-gp-name" class="font-teko font-bold text-4xl md:text-5xl uppercase tracking-wide mb-8 leading-none">
+                    MEMUAT...
+                </h2>
+
+                <div id="session-list" class="space-y-4 text-sm font-medium">
+                    <!-- Sesi diinjeksi via JS -->
+                </div>
+            </div>
+
+            <!-- Modal/Dropdown untuk Mobile (Opsional/Tampil jika layar kecil) -->
+            <div id="mobile-session-details" class="lg:hidden mt-8 bg-darkPanel p-6 rounded-lg shadow-2xl border border-borderColor hidden">
+                <p class="text-papaya font-bold text-[10px] uppercase tracking-widest mb-2">JADWAL SESI • WAKTU LOKAL</p>
+                <h2 id="mobile-detail-gp-name" class="font-teko font-bold text-3xl uppercase tracking-wide mb-6">MEMUAT...</h2>
+                <div id="mobile-session-list" class="space-y-4 text-sm font-medium"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="container mx-auto px-6 md:px-12 py-8 border-t border-borderColor mt-auto">
+        <p class="text-xs text-gray-500 font-semibold">
+            <strong class="text-white">Papaya Fans</strong> • Fanpage tidak resmi tim McLaren F1. Data ditarik otomatis dari API F1.
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let allRaces = [];
+        let currentSelectedIndex = -1;
+
+        const bulanIndo = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const hariIndo = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+        // Format waktu UTC ke Lokal "Jum 03 Okt • 16:30"
+        function formatLokal(dateStr, timeStr) {
+            if (!dateStr || !timeStr) return 'TBA';
+            const dateObj = new Date(`${dateStr}T${timeStr}`);
+            const hari = hariIndo[dateObj.getDay()];
+            const tgl = String(dateObj.getDate()).padStart(2, '0');
+            const bln = bulanIndo[dateObj.getMonth()];
+            const jam = String(dateObj.getHours()).padStart(2, '0');
+            const mnt = String(dateObj.getMinutes()).padStart(2, '0');
+            return `${hari} ${tgl} ${bln} • ${jam}:${mnt}`;
+        }
+
+        // Format Tanggal Singkat "05 OKT"
+        function formatSingkat(dateStr) {
+            if (!dateStr) return '';
+            const dateObj = new Date(`${dateStr}T00:00:00Z`); // Asumsikan UTC untuk tanggal list
+            const tgl = String(dateObj.getDate()).padStart(2, '0');
+            const bln = bulanIndo[dateObj.getMonth()].toUpperCase();
+            return `${tgl} ${bln}`;
+        }
+
+        async function fetchCalendar() {
+            try {
+                const response = await fetch('https://api.jolpi.ca/ergast/f1/current.json');
+                const data = await response.json();
+                
+                allRaces = data.MRData.RaceTable.Races;
+                document.getElementById('season-year').innerText = data.MRData.RaceTable.season;
+                
+                renderList(allRaces);
+                
+                // Cari balapan yang akan datang (mendekati hari ini) untuk dipilih default
+                const now = new Date();
+                let nextRaceIdx = allRaces.findIndex(r => new Date(`${r.date}T${r.time||'00:00:00Z'}`) >= now);
+                
+                if (nextRaceIdx === -1) nextRaceIdx = allRaces.length - 1; // Jika musim selesai
+                
+                if (allRaces.length > 0) {
+                    selectRace(nextRaceIdx);
+                    // Scroll otomatis ke balapan yang dipilih
+                    setTimeout(() => {
+                        const activeEl = document.getElementById(`race-${nextRaceIdx}`);
+                        if(activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 200);
+                }
+            } catch (error) {
+                console.error("Gagal mengambil data:", error);
+                document.getElementById('race-list').innerHTML = '<p class="text-red-500 py-4">Gagal memuat jadwal. Periksa koneksi internet.</p>';
+            }
+        }
+
+        function renderList(races) {
+            const container = document.getElementById('race-list');
+            container.innerHTML = '';
+
+            races.forEach((race, index) => {
+                const div = document.createElement('div');
+                div.id = `race-${index}`;
+                // Styling dasar list item
+                div.className = `flex items-center justify-between p-4 md:p-6 border-b border-borderColor border-l-4 border-l-transparent cursor-pointer hover:bg-[#15171A] transition group`;
+                div.onclick = () => selectRace(index);
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-6">
+                        <span class="font-teko font-bold text-4xl w-10 text-center transition-colors text-gray-500 group-hover:text-papaya race-round">${race.round}</span>
+                        <div>
+                            <h3 class="font-bold text-lg md:text-xl uppercase tracking-wide text-gray-200 group-hover:text-white transition-colors race-title">${race.raceName}</h3>
+                            <p class="text-xs md:text-sm text-gray-500 mt-1">${race.Circuit.Location.locality} · ${race.Circuit.Location.country}</p>
+                        </div>
+                    </div>
+                    <div class="font-bold text-sm md:text-base text-gray-300">
+                        ${formatSingkat(race.date)}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function selectRace(index) {
+            const race = allRaces[index];
+            if (!race) return;
+
+            // 1. Reset styling list sebelumnya
+            if (currentSelectedIndex !== -1) {
+                const prevEl = document.getElementById(`race-${currentSelectedIndex}`);
+                if (prevEl) {
+                    prevEl.classList.remove('bg-darkPanel', 'border-l-papaya');
+                    prevEl.classList.add('border-l-transparent');
+                    prevEl.querySelector('.race-round').classList.remove('text-papaya');
+                    prevEl.querySelector('.race-round').classList.add('text-gray-500');
+                    prevEl.querySelector('.race-title').classList.remove('text-white');
+                    prevEl.querySelector('.race-title').classList.add('text-gray-200');
+                }
+            }
+
+            // 2. Set styling list yang baru diklik (ACTIVE STATE)
+            const newEl = document.getElementById(`race-${index}`);
+            if (newEl) {
+                newEl.classList.remove('border-l-transparent');
+                newEl.classList.add('bg-darkPanel', 'border-l-papaya');
+                newEl.querySelector('.race-round').classList.remove('text-gray-500');
+                newEl.querySelector('.race-round').classList.add('text-papaya');
+                newEl.querySelector('.race-title').classList.remove('text-gray-200');
+                newEl.querySelector('.race-title').classList.add('text-white');
+            }
+            
+            currentSelectedIndex = index;
+
+            // 3. Update Detail Kolom Kanan (Desktop) & Mobile
+            const rightTitle = document.getElementById('detail-gp-name');
+            const rightList = document.getElementById('session-list');
+            const mobileTitle = document.getElementById('mobile-detail-gp-name');
+            const mobileList = document.getElementById('mobile-session-list');
+            const mobileContainer = document.getElementById('mobile-session-details');
+
+            rightTitle.innerText = race.raceName;
+            mobileTitle.innerText = race.raceName;
+            mobileContainer.classList.remove('hidden'); // Munculkan di mobile saat diklik
+
+            // Bangun daftar sesi
+            let sessionsHTML = '';
+            
+            // FP1
+            if(race.FirstPractice) sessionsHTML += createSessionRow('FP1', race.FirstPractice.date, race.FirstPractice.time);
+            
+            // Quali format vs Sprint format
+            if(race.Sprint) {
+                // SPRINT WEEKEND
+                if(race.SecondPractice) sessionsHTML += createSessionRow('Kualifikasi Sprint', race.SecondPractice.date, race.SecondPractice.time);
+                sessionsHTML += createSessionRow('Sprint', race.Sprint.date, race.Sprint.time, true);
+                if(race.Qualifying) sessionsHTML += createSessionRow('Kualifikasi', race.Qualifying.date, race.Qualifying.time);
+            } else {
+                // NORMAL WEEKEND
+                if(race.SecondPractice) sessionsHTML += createSessionRow('FP2', race.SecondPractice.date, race.SecondPractice.time);
+                if(race.ThirdPractice) sessionsHTML += createSessionRow('FP3', race.ThirdPractice.date, race.ThirdPractice.time);
+                if(race.Qualifying) sessionsHTML += createSessionRow('Kualifikasi', race.Qualifying.date, race.Qualifying.time);
+            }
+
+            // Main Race
+            sessionsHTML += createSessionRow('Balapan', race.date, race.time, true, true);
+
+            rightList.innerHTML = sessionsHTML;
+            mobileList.innerHTML = sessionsHTML;
+        }
+
+        function createSessionRow(name, dateStr, timeStr, isHighlight = false, isMainRace = false) {
+            const timeFormatted = formatLokal(dateStr, timeStr);
+            const nameColor = isMainRace ? 'text-papaya font-bold' : 'text-gray-200';
+            const timeColor = isMainRace ? 'text-gray-200' : 'text-gray-400';
+            
+            return `
+                <div class="flex justify-between items-center border-b border-borderColor py-3">
+                    <span class="${nameColor}">${name}</span>
+                    <span class="${timeColor}">${timeFormatted}</span>
+                </div>
+            `;
+        }
+
+        // INIT
+        document.addEventListener('DOMContentLoaded', fetchCalendar);
+    </script>
+</body>
+</html>

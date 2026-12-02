@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pembalap - Lando Norris</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Teko & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        papaya: '#FF8000',
+                        anthracite: '#111111', 
+                        darkgray: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        'teko': ['Teko', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #111111; 
+            color: white; 
+        }
+        .font-teko { 
+            font-family: 'Teko', sans-serif; 
+        }
+    </style>
+</head>
+<body class="bg-anthracite min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="container mx-auto px-6 flex justify-between items-center mb-16 pt-8">
+        <h1 class="font-teko text-4xl font-bold tracking-wider">PAPAYA <span class="text-papaya">FANS</span></h1>
+        <div class="hidden md:flex gap-8 font-semibold text-sm text-gray-400">
+            <a href="index.html" class="hover:text-white transition-colors">Beranda</a>
+            <a href="kalender.html" class="hover:text-white transition-colors">Kalender</a>
+            <a href="pembalap.html" class="text-white border-b-2 border-papaya pb-1">Pembalap</a>
+            <a href="hasil_balapan.html" class="hover:text-white transition-colors">Hasil</a>
+        </div>
+    </nav>
+
+    <!-- HERO PEMBALAP -->
+    <section class="container mx-auto px-6 mb-20 max-w-6xl">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            
+            <!-- Foto Pembalap Kiri -->
+            <div class="md:col-span-4 flex justify-center">
+                <!-- EDIT/GANTI FOTO LANDO DI SINI (Gunakan PNG Transparan) -->
+                <img src="https://media.formula1.com/d_driver_fallback_image.png/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png" alt="Lando Norris" class="h-96 object-cover drop-shadow-[0_10px_20px_rgba(255,128,0,0.15)]">
+            </div>
+
+            <!-- Identitas & Statistik Kanan -->
+            <div class="md:col-span-8">
+                <p class="text-papaya font-bold text-xs tracking-widest uppercase mb-4">Pembalap Utama · Inggris</p>
+                <div class="flex items-end justify-between border-b border-gray-600 pb-4 mb-8">
+                    <div>
+                        <h2 class="font-teko text-4xl md:text-5xl text-gray-400 leading-none uppercase">Lando</h2>
+                        <h1 class="font-teko text-7xl md:text-9xl font-bold uppercase leading-none tracking-tighter">Norris</h1>
+                    </div>
+                    <!-- Nomor Pembalap dari API -->
+                    <span id="driver-number" class="font-teko text-8xl md:text-[10rem] font-bold text-papaya leading-none">#4</span>
+                </div>
+
+                <!-- Deretan Statistik Musim Ini -->
+                <div class="flex flex-wrap gap-10 md:gap-16">
+                    <div>
+                        <p id="stat-wins" class="font-teko text-5xl md:text-6xl font-bold text-papaya mb-1">0</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Kemenangan</p>
+                    </div>
+                    <div>
+                        <p id="stat-podiums" class="font-teko text-5xl md:text-6xl font-bold text-white mb-1">0</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Podium</p>
+                    </div>
+                    <div>
+                        <p id="stat-poles" class="font-teko text-5xl md:text-6xl font-bold text-white mb-1">0</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Pole</p>
+                    </div>
+                    <div>
+                        <p id="stat-fastest" class="font-teko text-5xl md:text-6xl font-bold text-white mb-1">0</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Lap tercepat</p>
+                    </div>
+                    <div>
+                        <p id="stat-points" class="font-teko text-5xl md:text-6xl font-bold text-white mb-1">0</p>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider">Total poin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REKOR PODIUM TERBARU -->
+    <section class="container mx-auto px-6 mb-20 max-w-6xl">
+        <h3 class="font-teko text-3xl font-bold uppercase mb-8">REKOR PODIUM</h3>
+        
+        <div class="relative w-full max-w-2xl">
+            <!-- Garis horizontal background -->
+            <div class="absolute top-2 left-0 right-0 h-[1px] bg-gray-700"></div>
+            
+            <!-- Tempat Injeksi Podium Timeline -->
+            <div id="podium-timeline" class="flex gap-16 md:gap-24 relative z-10">
+                <p class="text-gray-500 text-sm italic py-2">Memuat rekor podium...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HASIL MUSIM INI (TABEL) -->
+    <section class="container mx-auto px-6 pb-20 max-w-6xl">
+        <h3 class="font-teko text-3xl font-bold uppercase mb-6">HASIL MUSIM INI</h3>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b-2 border-gray-300 text-xs text-gray-400 uppercase tracking-wider">
+                        <th class="py-3 font-semibold w-1/3">Balapan</th>
+                        <th class="py-3 font-semibold text-center">Grid</th>
+                        <th class="py-3 font-semibold text-center">Finis</th>
+                        <th class="py-3 font-semibold text-center">Poin</th>
+                        <th class="py-3 font-semibold text-right">Catatan</th>
+                    </tr>
+                </thead>
+                <!-- Tempat Injeksi Baris Balapan -->
+                <tbody id="table-body">
+                    <tr>
+                        <td colspan="5" class="py-4 text-gray-500 text-sm italic">Memuat hasil balapan dari API...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-xs text-gray-600 mt-16 font-semibold">Papaya Fans - Fanpage tidak resmi tim McLaren F1. Data ditarik dari Jolpica F1 API.</p>
+    </section>
+
+    <!-- JAVASCRIPT: LOGIKA PENARIKAN DATA LANDO NORRIS -->
+    <script>
+        const driverId = 'norris'; // ID API resmi Lando Norris
+
+        async function fetchDriverData() {
+            try {
+                // 1. Ambil Klasemen (Poin, Kemenangan, Nomor)
+                const stRes = await fetch('https://api.jolpi.ca/ergast/f1/current/driverStandings.json');
+                const stData = await stRes.json();
+                const standings = stData.MRData.StandingsTable.StandingsLists[0].DriverStandings;
+                
+                // Cari data spesifik Norris di klasemen musim ini
+                const driverStanding = standings.find(d => d.Driver.driverId === driverId);
+                
+                // 2. Ambil Riwayat Hasil Balapan Musim Ini
+                const resRes = await fetch(`https://api.jolpi.ca/ergast/f1/current/drivers/${driverId}/results.json`);
+                const resData = await resRes.json();
+                const races = resData.MRData.RaceTable.Races;
+                
+                // Variabel Kalkulasi
+                let wins = driverStanding ? driverStanding.wins : 0;
+                let points = driverStanding ? driverStanding.points : 0;
+                let number = driverStanding ? driverStanding.Driver.permanentNumber : "4";
+                
+                let podiums = 0;
+                let poles = 0;
+                let fastestLaps = 0;
+                let podiumHistory = [];
+                let tableRows = '';
+                
+                // Loop setiap balapan yang sudah berlangsung
+                races.forEach(race => {
+                    const result = race.Results[0];
+                    const pos = parseInt(result.position);
+                    const grid = parseInt(result.grid);
+                    const status = result.status;
+                    
+                    // Kalkulasi Statistik Tambahan
+                    if (pos <= 3) {
+                        podiums++;
+                        podiumHistory.push({
+                            gp: race.raceName,
+                            pos: pos,
+                            points: result.points
+                        });
+                    }
+                    if (grid === 1) poles++;
+                    if (result.FastestLap && result.FastestLap.rank === "1") fastestLaps++;
+                    
+                    // Format Visual Teks Finis di Tabel
+                    let finisHTML = '';
+                    if (pos === 1) finisHTML = '<span class="text-papaya font-bold text-lg">P1</span>';
+                    else if (pos === 2) finisHTML = '<span class="text-gray-300 font-bold text-lg">P2</span>';
+                    else if (pos === 3) finisHTML = '<span class="text-orange-700 font-bold text-lg">P3</span>';
+                    else if (status.match(/Finished|\+/)) finisHTML = `<span class="text-white font-bold text-lg">P${pos}</span>`;
+                    else finisHTML = `<span class="text-red-500 font-bold text-lg">DNF</span>`;
+                                  
+                    // Format Catatan (Jika status Finished atau +1 Lap, kosongkan. Selain itu, tulis status DNF)
+                    let catatan = status.match(/Finished|\+/) ? '—' : status;
+                    let catatanColor = catatan !== '—' ? 'text-red-400' : 'text-gray-500';
+                    
+                    // Buat Baris Tabel HTML
+                    tableRows += `
+                        <tr class="border-b border-gray-800 text-sm">
+                            <td class="py-4 text-gray-300 font-medium">${race.raceName}</td>
+                            <td class="py-4 text-center text-gray-400">${grid}</td>
+                            <td class="py-4 text-center">${finisHTML}</td>
+                            <td class="py-4 text-center text-white">${result.points}</td>
+                            <td class="py-4 text-right ${catatanColor}">${catatan === '—' ? catatan : 'Tidak finis (' + catatan + ')'}</td>
+                        </tr>
+                    `;
+                });
+                
+                // Update Identitas Utama DOM HTML
+                document.getElementById('driver-number').innerText = `#${number}`;
+                document.getElementById('stat-wins').innerText = wins;
+                document.getElementById('stat-podiums').innerText = podiums;
+                document.getElementById('stat-poles').innerText = poles;
+                document.getElementById('stat-fastest').innerText = fastestLaps;
+                document.getElementById('stat-points').innerText = points;
+                
+                // Inject Baris Tabel Balapan
+                document.getElementById('table-body').innerHTML = tableRows;
+                
+                // Inject Rekor Podium (Ambil maksimal 3 podium terbaru agar muat di timeline)
+                const recentPodiums = podiumHistory.slice(-3);
+                const podiumContainer = document.getElementById('podium-timeline');
+                let podiumHTML = '';
+                
+                if(recentPodiums.length > 0) {
+                    recentPodiums.forEach(p => {
+                        const isP1 = p.pos === 1;
+                        const isP2 = p.pos === 2;
+                        
+                        const colorClass = isP1 ? 'text-papaya' : isP2 ? 'text-gray-300' : 'text-orange-700';
+                        const dotColor = isP1 ? 'bg-papaya' : isP2 ? 'bg-gray-300' : 'bg-orange-700';
+                        const glowEffect = isP1 ? 'shadow-[0_0_8px_rgba(255,128,0,0.8)]' : '';
+                        
+                        podiumHTML += `
+                            <div class="relative pl-0 w-32 md:w-48">
+                                <div class="w-4 h-4 rounded-full ${dotColor} absolute top-0 -left-2 ${glowEffect} z-20 border-2 border-[#111111]"></div>
+                                <div class="pt-6">
+                                    <h4 class="font-teko text-3xl font-black ${colorClass} leading-none mb-1">P${p.pos}</h4>
+                                    <p class="text-xs text-gray-400">${p.gp} · ${p.points} poin</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    podiumContainer.innerHTML = podiumHTML;
+                } else {
+                    podiumContainer.innerHTML = '<p class="text-gray-500 text-sm">Belum ada catatan podium musim ini.</p>';
+                }
+                
+            } catch(err) {
+                console.error("Gagal menarik data Lando Norris:", err);
+                document.getElementById('table-body').innerHTML = '<tr><td colspan="5" class="py-4 text-red-500 text-sm italic">Gagal mengambil data dari API F1.</td></tr>';
+            }
+        }
+
+        // Jalankan fetch saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', fetchDriverData);
+    </script>
+</body>
+</html>

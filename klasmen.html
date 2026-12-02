@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klasemen - McLaren F1 Team</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Teko & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        papaya: '#FF8000',
+                        anthracite: '#111111', 
+                        darkgray: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        'teko': ['Teko', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #111111; 
+            color: white; 
+        }
+        .font-teko { 
+            font-family: 'Teko', sans-serif; 
+        }
+        /* Kustomisasi scrollbar untuk tabel */
+        ::-webkit-scrollbar {
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF8000; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1E1E1E; 
+        }
+    </style>
+</head>
+<body class="bg-anthracite min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="container mx-auto px-6 flex justify-between items-center mb-12 pt-8">
+        <h1 class="font-teko text-4xl font-bold tracking-wider">PAPAYA <span class="text-papaya">FANS</span></h1>
+        <div class="hidden md:flex gap-8 font-semibold text-sm text-gray-400">
+            <a href="index.html" class="hover:text-white transition-colors">Beranda</a>
+            <a href="kalender.html" class="hover:text-white transition-colors">Kalender</a>
+            <a href="pembalap.html" class="hover:text-white transition-colors">Pembalap</a>
+            <a href="klasmen.html" class="text-white border-b-2 border-papaya pb-1">Klasemen</a>
+            <a href="hasil_balapan.html" class="hover:text-white transition-colors">Hasil</a>
+        </div>
+    </nav>
+
+    <!-- Header Halaman -->
+    <section class="container mx-auto px-6 mb-12 max-w-6xl">
+        <h2 class="font-teko text-5xl font-bold uppercase mb-2">KLASEMEN MUSIM INI</h2>
+        <p class="text-gray-400 text-sm">Pembaruan otomatis dari API F1 untuk klasemen pembalap dan konstruktor.</p>
+    </section>
+
+    <!-- Konten Utama (Grid 2 Kolom di Desktop) -->
+    <section class="container mx-auto px-6 pb-20 max-w-6xl flex-grow grid grid-cols-1 lg:grid-cols-2 gap-16">
+        
+        <!-- KLASEMEN PEMBALAP -->
+        <div>
+            <h3 class="font-teko text-3xl font-bold uppercase mb-6 text-papaya">KLASEMEN PEMBALAP</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-white text-xs text-gray-400 font-bold uppercase tracking-wider">
+                            <th class="py-4 px-4 w-1/12">Pos</th>
+                            <th class="py-4 w-1/2">Pembalap</th>
+                            <th class="py-4 w-1/4">Tim</th>
+                            <th class="py-4 text-center w-1/12">Poin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="driver-standings">
+                        <tr>
+                            <td colspan="4" class="py-8 text-gray-500 text-sm italic text-center">Memuat klasemen pembalap...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- KLASEMEN KONSTRUKTOR -->
+        <div>
+            <h3 class="font-teko text-3xl font-bold uppercase mb-6 text-papaya">KLASEMEN KONSTRUKTOR</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b-2 border-white text-xs text-gray-400 font-bold uppercase tracking-wider">
+                            <th class="py-4 px-4 w-1/12">Pos</th>
+                            <th class="py-4 w-2/3">Konstruktor</th>
+                            <th class="py-4 text-center w-1/4">Poin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="constructor-standings">
+                        <tr>
+                            <td colspan="3" class="py-8 text-gray-500 text-sm italic text-center">Memuat klasemen konstruktor...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <section class="container mx-auto px-6 pb-8 max-w-6xl">
+        <hr class="border-gray-800 mb-6">
+        <p class="text-xs text-gray-600 font-semibold">Papaya Fans - Fanpage tidak resmi tim McLaren F1. Data ditarik dari Jolpica F1 API.</p>
+    </section>
+
+    <!-- JAVASCRIPT: LOGIKA PENARIKAN DATA KLASEMEN -->
+    <script>
+        async function fetchStandings() {
+            try {
+                // 1. Fetch Klasemen Pembalap
+                const drvRes = await fetch('https://api.jolpi.ca/ergast/f1/current/driverStandings.json');
+                const drvData = await drvRes.json();
+                const drivers = drvData.MRData.StandingsTable.StandingsLists[0].DriverStandings;
+
+                let drvHTML = '';
+                drivers.forEach(d => {
+                    const isMcLaren = d.Constructors[0].constructorId === 'mclaren';
+                    // Jika McLaren, berikan background oranye transparan dan garis tepi oranye
+                    const rowClass = isMcLaren ? 'bg-papaya/10 border-l-4 border-papaya' : 'border-b border-gray-800 hover:bg-[#151515]';
+                    const textClass = isMcLaren ? 'text-papaya' : 'text-white';
+                    
+                    drvHTML += `
+                        <tr class="text-sm transition-colors ${rowClass}">
+                            <td class="py-4 px-4 font-teko text-3xl font-bold ${textClass}">${d.position}</td>
+                            <td class="py-4 font-bold ${isMcLaren ? 'text-white' : 'text-gray-200'} uppercase tracking-wider">
+                                ${d.Driver.givenName} <span class="text-lg">${d.Driver.familyName}</span>
+                            </td>
+                            <td class="py-4 text-gray-400 text-xs uppercase tracking-wide">${d.Constructors[0].name}</td>
+                            <td class="py-4 text-center font-bold text-white text-base">${d.points}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('driver-standings').innerHTML = drvHTML;
+
+                // 2. Fetch Klasemen Konstruktor
+                const conRes = await fetch('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json');
+                const conData = await conRes.json();
+                const constructors = conData.MRData.StandingsTable.StandingsLists[0].ConstructorStandings;
+
+                let conHTML = '';
+                constructors.forEach(c => {
+                    const isMcLaren = c.Constructor.constructorId === 'mclaren';
+                    const rowClass = isMcLaren ? 'bg-papaya/10 border-l-4 border-papaya' : 'border-b border-gray-800 hover:bg-[#151515]';
+                    const textClass = isMcLaren ? 'text-papaya' : 'text-white';
+                    
+                    conHTML += `
+                        <tr class="text-sm transition-colors ${rowClass}">
+                            <td class="py-5 px-4 font-teko text-3xl font-bold ${textClass}">${c.position}</td>
+                            <td class="py-5 font-bold ${isMcLaren ? 'text-white' : 'text-gray-200'} uppercase tracking-wider text-lg">
+                                ${c.Constructor.name}
+                            </td>
+                            <td class="py-5 text-center font-bold text-white text-base">${c.points}</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('constructor-standings').innerHTML = conHTML;
+
+            } catch(err) {
+                console.error("Gagal menarik data klasemen:", err);
+                const errorMsg = '<tr><td colspan="4" class="py-8 text-red-500 text-sm text-center">Gagal mengambil data klasemen dari API.</td></tr>';
+                document.getElementById('driver-standings').innerHTML = errorMsg;
+                document.getElementById('constructor-standings').innerHTML = errorMsg;
+            }
+        }
+
+        // Jalankan fetch saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', fetchStandings);
+    </script>
+</body>
+</html>
