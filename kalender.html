@@ -1,11 +1,235 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papaya Fans – Kalender</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><style>.tabs{display:flex;gap:28px;margin-top:28px;border-bottom:1px solid #262b34}.tabs button{background:none;border:0;border-bottom:2px solid transparent;font:500 16px Barlow,Arial,sans-serif;color:#8a919c;padding:0 0 12px;margin-bottom:-1px;cursor:pointer}.tabs button:hover{color:#eef0f3}.tabs button.on{color:#eef0f3;border-color:#ff8000}.empty{padding:28px 0;border-bottom:1px solid #262b34}[hidden]{display:none!important}
-.kgrid{display:grid;grid-template-columns:minmax(0,620px) minmax(0,420px);justify-content:space-between;gap:40px;margin-top:20px}
-ul{list-style:none;padding:0}.ev{display:grid;grid-template-columns:66px 1fr auto;align-items:center;gap:0;height:80px;padding:0 0 0 24px;border-bottom:1px solid #262b34}
-.ev .r{font-size:34px;color:#8a919c}.ev .d{font-size:20px;font-weight:700;padding-right:0}.ev.first{background:#141922;border-left:3px solid #ff8000;padding-left:21px}.ev.first .r{color:#ff8000}
-.ses{border-top:2px solid #eef0f3}.ses li{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #262b34}
-@media(max-width:900px){.kgrid{grid-template-columns:1fr}}</style></head><body>
-<header><div class="wrap"><a class="logo c" href="index.html">PAPAYA<span>FANS</span></a><nav><a href="index.html">Beranda</a><a href="kalender.html" class=on>Kalender</a><a href="pembalap.html">Pembalap</a><a href="hasil_balapan.html">Hasil</a></nav></div></header><main class="wrap sec" style="margin-top:56px"><h1 class="c">KALENDER 2026</h1>
-<div class="tabs" role="tablist"><button class="on" data-t="up">Mendatang</button><button data-t="done">Selesai</button><button data-t="cx">Dibatalkan</button></div>
-<div class="kgrid"><div><ul class="evs" id="up"><li class="ev first"><span class="c r">18</span><div><b class="c" style="font-size:22px;font-weight:700;display:block">Singapore Grand Prix</b><span class="muted" style="font-size:15px">Marina Bay · Singapura</span></div><span class="c d">05 OKT</span></li><li class="ev"><span class="c r">19</span><div><b class="c" style="font-size:22px;font-weight:700;display:block">Japanese Grand Prix</b><span class="muted" style="font-size:15px">Suzuka · Jepang</span></div><span class="c d">12 OKT</span></li><li class="ev"><span class="c r">20</span><div><b class="c" style="font-size:22px;font-weight:700;display:block">Qatar Grand Prix</b><span class="muted" style="font-size:15px">Lusail · Qatar</span></div><span class="c d">26 OKT</span></li><li class="ev"><span class="c r">21</span><div><b class("c", style("font-size": "22px", "font-weight": "700", "display": "block"))>São Paulo Grand Prix</b><span class("muted", style("font-size": "15px"))>Interlagos · Brasil</span></div><span class("c d")>09 NOV</span></li><li class("ev")>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender 2026 - Papaya Fans</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        papaya: '#FF8000',
+                        anthracite: '#111111',
+                        darkgray: '#1E1E1E'
+                    },
+                    fontFamily: {
+                        'teko': ['Teko', 'sans-serif'],
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #111111; color: white; }
+        .font-teko { font-family: 'Teko', sans-serif; }
+    </style>
+</head>
+<body class="bg-anthracite min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="container mx-auto px-6 flex justify-between items-center mb-12 pt-8">
+        <a href="index.html" class="font-teko text-4xl font-bold tracking-wider">PAPAYA <span class="text-papaya">FANS</span></a>
+        <div class="hidden md:flex gap-8 font-semibold text-sm text-gray-400">
+            <a href="index.html" class="hover:text-white transition-colors">Beranda</a>
+            <a href="kalender.html" class="text-white border-b-2 border-papaya pb-1">Kalender</a>
+            <a href="pembalap.html" class="hover:text-white transition-colors">Pembalap</a>
+            <a href="klasmen.html" class="hover:text-white transition-colors">Klasemen</a>
+            <a href="hasil_balapan.html" class="hover:text-white transition-colors">Hasil</a>
+        </div>
+    </nav>
+
+    <!-- Header & Tabs -->
+    <section class="container mx-auto px-6 max-w-6xl mb-8">
+        <h2 id="calendar-title" class="font-teko text-5xl font-bold uppercase mb-6">KALENDER 2026</h2>
+        <div class="flex gap-8 border-b border-gray-800 text-sm font-semibold">
+            <button id="tab-upcoming" onclick="switchTab('upcoming')" class="pb-3 border-b-2 border-papaya text-white transition-colors">Mendatang</button>
+            <button id="tab-completed" onclick="switchTab('completed')" class="pb-3 border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors">Selesai</button>
+            <button id="tab-cancelled" onclick="switchTab('cancelled')" class="pb-3 border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors">Dibatalkan</button>
+        </div>
+    </section>
+
+    <!-- Split Content: Daftar GP (Kiri) & Jadwal Sesi (Kanan) -->
+    <section class="container mx-auto px-6 pb-20 max-w-6xl flex-grow grid grid-cols-1 lg:grid-cols-12 gap-12">
+        
+        <!-- Kolom Kiri: List Balapan -->
+        <div id="race-list" class="lg:col-span-7 divide-y divide-gray-800 border-b border-gray-800">
+            <p class="py-8 text-gray-400 text-sm italic">Memuat kalender balapan dari API F1...</p>
+        </div>
+
+        <!-- Kolom Kanan: Detail Sesi Waktu Lokal -->
+        <div class="lg:col-span-5">
+            <div class="sticky top-8">
+                <p class="text-papaya font-bold text-xs tracking-widest uppercase mb-2">JADWAL SESI · WAKTU LOKAL ANDA</p>
+                <h3 id="detail-gp-name" class="font-teko text-4xl md:text-5xl font-bold uppercase border-b border-gray-700 pb-4 mb-4">MEMUAT...</h3>
+                <div id="session-list" class="divide-y divide-gray-800 text-sm">
+                    <p class="py-4 text-gray-500 italic">Pilih balapan di sebelah kiri untuk melihat jam sesi.</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <section class="container mx-auto px-6 pb-8 max-w-6xl">
+        <hr class="border-gray-800 mb-6">
+        <p class="text-xs text-gray-600 font-semibold">Papaya Fans - Fanpage tidak resmi tim McLaren F1. Data ditarik dari Jolpica F1 API.</p>
+    </section>
+
+    <script>
+        let upcomingRaces = [];
+        let completedRaces = [];
+        let currentTab = 'upcoming';
+
+        // Format Tanggal ke Bahasa Indonesia (misal: "06 DES")
+        function formatShortDate(dateStr) {
+            const date = new Date(dateStr);
+            const day = String(date.getDate()).padStart(2, '0');
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+            return `${day} ${months[date.getMonth()]}`;
+        }
+
+        // Format Waktu Sesi ke Waktu Lokal Browser (misal: "Min 06 Des · 20:00")
+        function formatSessionTime(dateStr, timeStr) {
+            if (!dateStr) return 'Jadwal belum tersedia';
+            const dt = new Date(`${dateStr}T${timeStr || '00:00:00Z'}`);
+            const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            
+            const dayName = days[dt.getDay()];
+            const dateNum = String(dt.getDate()).padStart(2, '0');
+            const monthName = months[dt.getMonth()];
+            const hours = String(dt.getHours()).padStart(2, '0');
+            const mins = String(dt.getMinutes()).padStart(2, '0');
+            
+            return `${dayName} ${dateNum} ${monthName} · ${hours}:${mins}`;
+        }
+
+        async function loadCalendar() {
+            try {
+                const res = await fetch('https://api.jolpi.ca/ergast/f1/current.json');
+                const data = await res.json();
+                const allRaces = data.MRData.RaceTable.Races;
+                
+                if (allRaces.length > 0) {
+                    document.getElementById('calendar-title').innerText = `KALENDER ${allRaces[0].season}`;
+                }
+
+                const now = new Date();
+
+                // Pisahkan otomatis berdasarkan waktu saat ini
+                allRaces.forEach(race => {
+                    const raceEnd = new Date(`${race.date}T${race.time || '23:59:59Z'}`);
+                    // Tambah toleransi 3 jam durasi balapan
+                    raceEnd.setHours(raceEnd.getHours() + 3);
+                    
+                    if (raceEnd >= now) {
+                        upcomingRaces.push(race);
+                    } else {
+                        completedRaces.push(race);
+                    }
+                });
+
+                // Urutkan balapan selesai dari yang terbaru di atas
+                completedRaces.reverse();
+
+                renderRaceList();
+            } catch (err) {
+                console.error(err);
+                document.getElementById('race-list').innerHTML = '<p class="py-8 text-red-500 text-sm">Gagal memuat data jadwal dari API.</p>';
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            ['upcoming', 'completed', 'cancelled'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.className = 'pb-3 border-b-2 border-papaya text-white transition-colors';
+                } else {
+                    btn.className = 'pb-3 border-b-2 border-transparent text-gray-500 hover:text-gray-300 transition-colors';
+                }
+            });
+            renderRaceList();
+        }
+
+        function renderRaceList() {
+            const listContainer = document.getElementById('race-list');
+            
+            if (currentTab === 'cancelled') {
+                listContainer.innerHTML = '<p class="py-8 text-gray-500 text-sm">Tidak ada balapan yang dibatalkan pada musim ini.</p>';
+                document.getElementById('detail-gp-name').innerText = '-';
+                document.getElementById('session-list').innerHTML = '';
+                return;
+            }
+
+            const races = currentTab === 'upcoming' ? upcomingRaces : completedRaces;
+
+            if (races.length === 0) {
+                listContainer.innerHTML = '<p class="py-8 text-gray-500 text-sm">Tidak ada jadwal balapan pada kategori ini.</p>';
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            races.forEach((race, index) => {
+                const isFirst = index === 0;
+                const activeClass = isFirst ? 'bg-darkgray border-l-4 border-papaya' : 'hover:bg-[#161616] border-l-4 border-transparent';
+                const roundColor = isFirst ? 'text-papaya' : 'text-gray-400';
+
+                const item = document.createElement('div');
+                item.className = `race-item flex items-center justify-between p-5 cursor-pointer transition-colors ${activeClass}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-6">
+                        <span class="font-teko text-4xl font-bold w-8 text-center ${roundColor}">${race.round}</span>
+                        <div>
+                            <h4 class="font-teko text-2xl font-bold uppercase tracking-wide text-white leading-none mb-1">${race.raceName}</h4>
+                            <p class="text-xs text-gray-400">${race.Circuit.Location.locality} · ${race.Circuit.Location.country}</p>
+                        </div>
+                    </div>
+                    <span class="font-teko text-2xl font-bold text-white tracking-wider">${formatShortDate(race.date)}</span>
+                `;
+
+                item.onclick = () => {
+                    document.querySelectorAll('.race-item').forEach(el => {
+                        el.className = 'race-item flex items-center justify-between p-5 cursor-pointer transition-colors hover:bg-[#161616] border-l-4 border-transparent';
+                        el.querySelector('span').classList.replace('text-papaya', 'text-gray-400');
+                    });
+                    item.className = 'race-item flex items-center justify-between p-5 cursor-pointer transition-colors bg-darkgray border-l-4 border-papaya';
+                    item.querySelector('span').classList.replace('text-gray-400', 'text-papaya');
+                    showSessions(race);
+                };
+
+                listContainer.appendChild(item);
+
+                if (isFirst) showSessions(race);
+            });
+        }
+
+        function showSessions(race) {
+            document.getElementById('detail-gp-name').innerText = race.raceName.toUpperCase();
+            const sessionContainer = document.getElementById('session-list');
+
+            const sessions = [];
+            if (race.FirstPractice) sessions.push({ name: 'FP1', data: race.FirstPractice });
+            if (race.SecondPractice) sessions.push({ name: 'FP2', data: race.SecondPractice });
+            if (race.ThirdPractice) sessions.push({ name: 'FP3', data: race.ThirdPractice });
+            if (race.SprintQualifying) sessions.push({ name: 'Sprint Qualifying', data: race.SprintQualifying });
+            if (race.Sprint) sessions.push({ name: 'Sprint', data: race.Sprint });
+            if (race.Qualifying) sessions.push({ name: 'Kualifikasi', data: race.Qualifying });
+            sessions.push({ name: 'Balapan', data: { date: race.date, time: race.time }, isRace: true });
+
+            sessionContainer.innerHTML = sessions.map(s => `
+                <div class="flex justify-between py-4">
+                    <span class="${s.isRace ? 'text-papaya font-bold' : 'text-white font-semibold'}">${s.name}</span>
+                    <span class="text-gray-400">${formatSessionTime(s.data.date, s.data.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadCalendar);
+    </script>
+</body>
+</html>
